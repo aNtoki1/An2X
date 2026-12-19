@@ -1,5 +1,9 @@
 # AN2X — local AI research and coding workspace
 
+## Live Demo
+- Hosted instance: https://app-b63a7070d43e4c46.up.railway.app/
+- Note: v0.4.1 does not include login protection; avoid storing high-limit billing keys on the public instance.
+
 AN2X is a FastAPI application with a responsive web interface and installable PWA shell. Its coordinator can delegate bounded work to specialist agents. Research uses live Wikipedia results and optional Brave web search. Coding changes are shown as diffs and are written only after the user approves them.
 
 ## Included in v0.4.1
