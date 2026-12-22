@@ -19,6 +19,7 @@ from app import database
 
 BASE = Path(__file__).resolve().parent
 logger = logging.getLogger("an2x")
+SUPPORTED_LANGUAGES = {"en", "ar", "fr", "de", "pl"}
 
 
 @asynccontextmanager
@@ -27,7 +28,7 @@ async def lifespan(_app: FastAPI):
     yield
 
 
-app = FastAPI(title="AN2X", version="0.4.1", lifespan=lifespan)
+app = FastAPI(title="AN2X", version="0.5.0", lifespan=lifespan)
 app.mount("/static", StaticFiles(directory=BASE / "static"), name="static")
 
 
@@ -40,6 +41,8 @@ async def chat_completion(base_url: str, api_key: str, model: str, messages: lis
 class ChatRequest(BaseModel):
     message: str = Field(min_length=1, max_length=12000)
     agent: str = Field(default="coordinator", max_length=32)
+    language: str = Field(default="en", max_length=8)
+    research_enabled: bool = False
 
     @field_validator("message")
     @classmethod
@@ -47,6 +50,14 @@ class ChatRequest(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("Message must contain non-whitespace text.")
+        return value
+
+    @field_validator("language")
+    @classmethod
+    def language_must_be_supported(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in SUPPORTED_LANGUAGES:
+            raise ValueError("Choose English, Arabic, French, German, or Polish.")
         return value
 
 
@@ -82,6 +93,7 @@ class SettingsRequest(BaseModel):
 
 class ResearchRequest(BaseModel):
     query: str = Field(min_length=1, max_length=600)
+    language: str = Field(default="en", max_length=8)
 
     @field_validator("query")
     @classmethod
@@ -91,10 +103,19 @@ class ResearchRequest(BaseModel):
             raise ValueError("Search query must contain text.")
         return value
 
+    @field_validator("language")
+    @classmethod
+    def language_must_be_supported(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in SUPPORTED_LANGUAGES:
+            raise ValueError("Choose English, Arabic, French, German, or Polish.")
+        return value
+
 
 class CodeProposalRequest(BaseModel):
     instruction: str = Field(min_length=1, max_length=4000)
     context_paths: list[str] = Field(default_factory=list, max_length=5)
+    language: str = Field(default="en", max_length=8)
 
     @field_validator("instruction")
     @classmethod
@@ -102,6 +123,14 @@ class CodeProposalRequest(BaseModel):
         value = value.strip()
         if not value:
             raise ValueError("Coding goal must contain text.")
+        return value
+
+    @field_validator("language")
+    @classmethod
+    def language_must_be_supported(cls, value: str) -> str:
+        value = value.strip().lower()
+        if value not in SUPPORTED_LANGUAGES:
+            raise ValueError("Choose English, Arabic, French, German, or Polish.")
         return value
 
 
@@ -142,7 +171,7 @@ def agents():
 @app.post("/api/research")
 async def research(body: ResearchRequest):
     settings = get_settings()
-    return await search_research(body.query, settings["web_search_api_key"])
+    return await search_research(body.query, settings["web_search_api_key"], body.language)
 
 
 @app.get("/api/workspace/files")
@@ -167,6 +196,7 @@ def workspace_file(relative_path: str):
 @app.post("/api/code/proposals")
 async def code_proposal(body: CodeProposalRequest):
     settings = get_settings()
+    settings["response_language"] = body.language
     root = Path(settings["workspace_root"]).expanduser()
     try:
         proposal = await generate_proposal(
@@ -271,7 +301,8 @@ async def chat(body: ChatRequest):
         raise HTTPException(422, "Unknown agent.")
 
     settings = get_settings()
-    history = database.get_messages(limit=20)
+    settings["response_language"] = body.language
+    history = database.get_messages(limit=60)
     task_id = str(uuid.uuid4())
     database.create_task(task_id, body.agent)
     database.add_task_event(task_id, "task.started", body.agent, {"message_length": len(body.message)})
@@ -288,7 +319,8 @@ async def chat(body: ChatRequest):
             settings=settings,
             completion=chat_completion,
             on_activity=record_activity,
-            research=lambda query: search_research(query, settings["web_search_api_key"]),
+            research=lambda query: search_research(query, settings["web_search_api_key"], body.language),
+            research_enabled=body.research_enabled,
         )
         database.add_message("assistant", result.answer, body.agent, task_id, result.sources)
         database.set_task_status(task_id, "completed", result.agents_used)

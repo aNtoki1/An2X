@@ -2,7 +2,7 @@
 
 AN2X is a FastAPI application with a responsive web interface and installable PWA shell. Its coordinator can delegate bounded work to specialist agents. Research uses live Wikipedia results and optional Brave web search. Coding changes are shown as diffs and are written only after the user approves them.
 
-## Included in v0.4.1
+## Included in v0.5.0
 
 - **AI providers:** OpenAI, Anthropic Claude, Google Gemini, OpenRouter, Groq, Ollama, and custom OpenAI-compatible endpoints. Anthropic and Gemini use their native request formats; the other listed providers use chat completions.
 - **Provider controls:** Per-provider local credentials, editable model IDs, endpoint validation, connection test, request timeout, one bounded retry for rate limits and temporary server errors, and sanitized provider failures.
@@ -10,6 +10,10 @@ AN2X is a FastAPI application with a responsive web interface and installable PW
 - **Coding workspace:** Read selected project files, generate proposed edits, inspect diffs, and apply only after explicit approval. There is no shell command execution.
 - **Agent activity and SQLite chat history.**
 - **Responsive web dashboard, logo, manifest, and service worker** for installable browser apps on supported phones and computers.
+- **Multilingual chat:** choose English, Arabic, French, German, or Polish. AN2X adds a reply-language and evidence-quality instruction to every agent call.
+- **Voice:** optional microphone input and local device speech synthesis for assistant replies. Browser/WebView support and installed language voices affect availability.
+- **Chat research:** enable **Search web** for a message to attach current Wikipedia and configured Brave sources to that turn.
+- **Safe source links:** URLs in answers and citations are HTTPS links; the desktop app opens them in your default browser after your click.
 
 Provider model names are examples. Enter a model ID available to your account or local server. Check each provider's current model catalog because availability changes.
 
@@ -30,11 +34,28 @@ Open [http://127.0.0.1:8000](http://127.0.0.1:8000), then open **Provider Settin
 
 You can set broader web search by adding a Brave Search API key in Provider Settings. Wikipedia lookup does not need a key.
 
+## Windows desktop EXE
+
+The source package includes a PyInstaller build. To build `AN2X.exe` on Windows with Python 3.12+:
+
+```powershell
+py -3.12 -m venv .venv-desktop
+.\.venv-desktop\Scripts\Activate.ps1
+python -m pip install -r requirements-desktop.txt
+./build_windows.ps1
+```
+
+The EXE opens AN2X in its own Windows WebView2 window and starts the same local FastAPI backend on a loopback-only port. It copies an existing project `.env` and SQLite database to `%LOCALAPPDATA%\AN2X` on first launch; secrets are not embedded in the executable. Provider settings and conversation history then live under that user profile. The coding workspace defaults to `Documents\AN2X-Workspace` for the desktop build. Windows 11 includes WebView2; most Windows 10 devices have it, and Microsoft provides an Evergreen Runtime installer for machines without it.
+
+Run `AN2X.exe` to use the app. `package_release.py` builds a ZIP with the executable and source while leaving out `.env`, local chat history, and build caches.
+
+The EXE is unsigned. Windows SmartScreen may ask you to confirm that you trust the file. Run a release build only from source you trust.
+
 ## Phone, PC, and domain access
 
 The dashboard is responsive and includes a PWA manifest and service worker. On a public domain with HTTPS, open the site from a phone or PC browser and choose **Install AN2X** (or the browser's add-to-home-screen option). The PWA uses the same server and SQLite data across devices.
 
-This build has **not** been deployed to a public domain. It defaults to `127.0.0.1`, has no user login, and must not be exposed to a LAN or public internet as-is. To finish domain access, deployment needs the domain name, DNS provider, and hosting target; HTTPS and authentication must be configured before public exposure. The web/PWA works across devices when hosted securely; a signed native Windows/Tauri installer is not included in this release.
+This build has **not** been deployed to a public domain. The backend defaults to `127.0.0.1` and has no user login, so it is not ready for public exposure. Domain access needs a domain, DNS provider, and hosting target; HTTPS and authentication must be configured before deployment. The PWA can serve phones and PCs once hosted securely. The Windows EXE is available but unsigned; there is no separate installer in this release.
 
 ## Tests
 
@@ -63,7 +84,7 @@ The suite uses fake provider responses and does not require provider keys. To ve
 - AN2X starts on localhost. Keep it there until login protection and HTTPS deployment are configured.
 - Provider URLs require HTTPS except local loopback model servers over HTTP. Redirects are disabled and provider response bodies are not exposed to the browser.
 - Research excerpts are untrusted input. Coding proposals cannot delete files or run commands, and approved changes are checked against their original file snapshots before writing.
-- Persistent semantic memory, terminal/Python tools, Git operations, native Tauri packaging, and a hosted deployment are not in this release.
+- Semantic/long-term memory retrieval, terminal/Python tools, Git operations, automated website interaction, communications integrations, a signed installer, and a hosted deployment are not in this release. Chat is persisted locally and up to 24 prior messages are sent as model context.
 
 ## Project structure
 

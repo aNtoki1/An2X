@@ -1,14 +1,13 @@
-const CACHE_NAME = "an2x-shell-v5";
+const CACHE_NAME = "an2x-shell-v6";
 const SHELL_FILES = [
   "/",
   "/static/style.css",
   "/static/app.js",
-  "/static/logo.svg",
-  "/static/logo-192.svg",
-  "/static/logo-512.svg",
-  "/static/logo-180.png",
-  "/static/logo-192.png",
-  "/static/logo-512.png",
+  "/static/an2x-logo.png",
+  "/static/an2x-logo-180.png",
+  "/static/an2x-logo-192.png",
+  "/static/an2x-logo-512.png",
+  "/static/an2x-logo.ico",
   "/static/manifest.webmanifest"
 ];
 

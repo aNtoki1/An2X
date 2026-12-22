@@ -8,6 +8,7 @@ import httpx
 
 from app.core import config
 from app.providers import native, openai_compatible, registry
+from app.tools.research import _wikipedia_search
 
 
 class NativeAdapterTests(unittest.IsolatedAsyncioTestCase):
@@ -130,3 +131,15 @@ class ProviderConfigTests(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class ResearchLanguageTests(unittest.IsolatedAsyncioTestCase):
+    async def test_wikipedia_uses_selected_supported_language_domain(self):
+        client = type("Client", (), {"get": AsyncMock(return_value=type("Response", (), {
+            "raise_for_status": lambda self: None,
+            "json": lambda self: {"query": {"pages": [{"title": "Océan", "fullurl": "https://fr.wikipedia.org/wiki/Oc%C3%A9an", "extract": "Excerpt."}]}},
+        })())})()
+        results = await _wikipedia_search(client, "océan", "fr")
+        client.get.assert_awaited_once()
+        self.assertTrue(client.get.await_args.args[0].startswith("https://fr.wikipedia.org/"))
+        self.assertEqual(results[0]["title"], "Océan")

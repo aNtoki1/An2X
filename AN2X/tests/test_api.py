@@ -79,7 +79,7 @@ class ApiTests(unittest.IsolatedAsyncioTestCase):
                     {"path": "src/hello.py", "content": "print('after')\n"}
                 ]})
 
-            async def fake_search(query, api_key):
+            async def fake_search(query, api_key, language="en"):
                 return {"sources": [{"id": "S1", "kind": "wikipedia", "title": "Example", "url": "https://en.wikipedia.org/wiki/Example", "snippet": "Example excerpt"}], "notices": []}
 
             settings = {

@@ -1,5 +1,14 @@
 # Changelog
 
+## 0.5.0 — 2026-12-19
+
+- Added a Windows desktop WebView2 shell and isolated per-user settings, SQLite history, and coding workspace paths.
+- Applied the user's supplied silver-and-purple AN2X logo to the desktop, dashboard, browser icon, and installable app icons.
+- Added English, Arabic, French, German, and Polish reply-language selection, localized dashboard controls, and matching Wikipedia/web search language.
+- Added voice input, voice replies, an in-conversation web-search toggle, and safe HTTPS source links that open in the user's default browser.
+- Expanded the model context to 24 prior messages while keeping the full conversation in SQLite.
+- Added a Windows one-file EXE build script.
+
 ## 0.4.1 — 2026-12-19
 
 - Replaced the initial lettermark with the original AN2X Prism Signal mark: a crimson A monogram, geometric frame, and bright signal core.

@@ -52,7 +52,9 @@ async def generate_proposal(
     response = await completion(
         settings["base_url"], settings["api_key"], settings["model"],
         [
-            {"role": "system", "content": CODING_PROPOSAL_PROMPT},
+            {"role": "system", "content": CODING_PROPOSAL_PROMPT + "\n\nWrite the proposal summary and all user-facing explanations in "
+             + {"en": "English", "ar": "Arabic", "fr": "French", "de": "German", "pl": "Polish"}.get(
+                 settings.get("response_language", "en"), "English") + ". Keep source code syntax and existing project language intact."},
             {"role": "user", "content": json.dumps(request, ensure_ascii=False)},
         ],
     )

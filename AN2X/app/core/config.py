@@ -2,8 +2,9 @@ from pathlib import Path
 from dotenv import load_dotenv
 import os
 
-ROOT = Path(__file__).resolve().parents[2]
-ENV_FILE = ROOT / ".env"
+from app.core.paths import DEFAULT_WORKSPACE, ENV_FILE, PROJECT_ROOT
+
+ROOT = PROJECT_ROOT
 load_dotenv(ENV_FILE)
 
 
@@ -25,7 +26,7 @@ def get_settings():
         "api_key": api_key,
         "web_search_api_key": os.getenv("AN2X_WEB_SEARCH_API_KEY", ""),
         "model": os.getenv("AN2X_MODEL", "gpt-5.4-mini"),
-        "workspace_root": os.getenv("AN2X_WORKSPACE", str(ROOT)),
+        "workspace_root": os.getenv("AN2X_WORKSPACE", str(DEFAULT_WORKSPACE)),
         "host": os.getenv("AN2X_APP_HOST", "127.0.0.1"),
         "port": int(os.getenv("AN2X_APP_PORT", "8000")),
     }
@@ -76,7 +77,7 @@ def save_provider_settings(provider: str, base_url: str, api_key: str, model: st
         f"AN2X_API_KEY={existing.get('AN2X_API_KEY', '')}",
         f"AN2X_WEB_SEARCH_API_KEY={existing.get('AN2X_WEB_SEARCH_API_KEY', '')}",
         f"AN2X_MODEL={existing.get('AN2X_MODEL', 'gpt-5.4-mini')}",
-        f"AN2X_WORKSPACE={existing.get('AN2X_WORKSPACE', str(ROOT))}",
+        f"AN2X_WORKSPACE={existing.get('AN2X_WORKSPACE', str(DEFAULT_WORKSPACE))}",
         f"AN2X_APP_HOST={existing.get('AN2X_APP_HOST', '127.0.0.1')}",
         f"AN2X_APP_PORT={existing.get('AN2X_APP_PORT', '8000')}",
     ]

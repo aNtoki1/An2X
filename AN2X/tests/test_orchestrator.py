@@ -4,6 +4,31 @@ from app.agents.orchestrator import run_orchestration
 
 
 class OrchestratorTests(unittest.IsolatedAsyncioTestCase):
+    async def test_web_search_sources_and_requested_reply_language_reach_chat(self):
+        calls = []
+
+        async def completion(base_url, api_key, model, messages):
+            calls.append(messages)
+            if "Decide whether the user's request benefits" in messages[0]["content"]:
+                return '{"reason":"Simple answer","tasks":[]}'
+            return "Bonjour. The cited source says this."
+
+        async def research(query):
+            self.assertIn("deepest ocean", query)
+            return {"sources": [{"id": "", "kind": "wikipedia", "title": "Ocean", 
+                                  "url": "https://fr.wikipedia.org/wiki/Oc%C3%A9an", "snippet": "Evidence excerpt."}],
+                    "notices": []}
+
+        result = await run_orchestration(
+            message="Research the deepest ocean and answer briefly.", selected_agent="coordinator",
+            history=[], settings={"base_url": "https://provider.example/v1", "api_key": "test",
+                                  "model": "test-model", "response_language": "fr"},
+            completion=completion, on_activity=lambda *_: None, research=research, research_enabled=True,
+        )
+        self.assertEqual(result.sources[0]["id"], "S1")
+        self.assertIn("Retrieved source material", calls[-1][-1]["content"])
+        self.assertIn("Reply in French", calls[-1][0]["content"])
+
     async def test_coordinator_delegates_and_synthesizes(self):
         responses = iter([
             '{"reason":"Needs implementation and risk review.","tasks":['

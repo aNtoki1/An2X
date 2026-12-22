@@ -3,8 +3,9 @@ import sqlite3
 import json
 from datetime import datetime, timezone
 from contextlib import contextmanager
+from app.core.paths import DATABASE_FILE
 
-DB_PATH = Path(__file__).resolve().parents[1] / "data" / "an2x.sqlite3"
+DB_PATH = DATABASE_FILE
 
 @contextmanager
 def connect():
