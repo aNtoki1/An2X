@@ -1,0 +1,11 @@
+AN2X v0.6.0 — Windows quick start
+
+1. Extract the ZIP.
+2. Run AN2X.exe.
+3. If AN2X asks for a provider, open Provider Settings, choose a provider,
+   enter its API key and model, then select Test connection and Save settings.
+4. Settings and chat history are stored in %LOCALAPPDATA%\AN2X.
+
+The source project and Windows build script are included. Microsoft Edge
+WebView2 Runtime is required and is available on most supported Windows PCs.
+Voice features depend on WebView2 and installed Windows speech services.
